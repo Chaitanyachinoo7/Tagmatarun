@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - JWT_SECRET=dev-secret-change
+      - MEDIA_DIR=/app/media
+      - DATABASE_URL=sqlite+aiosqlite:///./data/app.sqlite3
+      - CACHE_BACKEND=sqlite
+    volumes:
+      - ./media:/app/media
+      - ./data:/app/data
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    environment:
+      - API_BASE_URL=http://api:8000
+

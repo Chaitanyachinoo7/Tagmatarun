@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-faster-streamlit
+  namespace: movie-faster
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: movie-faster-streamlit
+  template:
+    metadata:
+      labels:
+        app: movie-faster-streamlit
+    spec:
+      containers:
+        - name: streamlit
+          image: movie-faster-streamlit:latest
+          ports:
+            - containerPort: 8501
+          env:
+            - name: API_BASE_URL
+              value: http://movie-faster-api:8000
+

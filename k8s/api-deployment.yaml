@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-faster-api
+  namespace: movie-faster
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: movie-faster-api
+  template:
+    metadata:
+      labels:
+        app: movie-faster-api
+    spec:
+      containers:
+        - name: api
+          image: movie-faster-api:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: JWT_SECRET
+              value: dev-secret-change
+            - name: MEDIA_DIR
+              value: /app/media
+            - name: DATABASE_URL
+              value: sqlite+aiosqlite:///./data/app.sqlite3
+            - name: CACHE_BACKEND
+              value: sqlite
+          volumeMounts:
+            - name: media
+              mountPath: /app/media
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: media
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+

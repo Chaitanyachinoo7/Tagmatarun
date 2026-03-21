@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    jwt_secret: str = "dev-secret-change"
+    jwt_algorithm: str = "HS256"
+    jwt_expires_minutes: int = 1440
+
+    database_url: str = "sqlite+aiosqlite:///./data/app.sqlite3"
+
+    cache_backend: str = "sqlite"
+    redis_url: str | None = None
+
+    media_dir: str = "./media"
+
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-4o-mini"
+
+
+settings = Settings()
+
