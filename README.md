@@ -7,25 +7,24 @@ This repo contains:
 
 ## Quickstart (local)
 
-1) Create a virtualenv and install deps:
+1) Install deps with pipenv:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Linux/macOS/WSL
-source .venv/Scripts/activate  # Git Bash on Windows
-python -m pip install -r requirements.txt
+pip install --user pipenv   # if not already installed
+pipenv install -r requirements.txt
+pipenv shell
 ```
 
-If PowerShell gives you `pip`/venv issues on Windows, use Git Bash or WSL and run:
+Or use the bootstrap scripts — Git Bash / WSL:
 
 ```bash
 bash scripts/bootstrap_gitbash.sh
 ```
 
-Or in Windows PowerShell (runs inside WSL):
+Windows PowerShell (runs inside WSL):
 
 ```powershell
-wsl -d Ubuntu -- bash -lc 'bash /mnt/c/Users/Chimappa/movie_faster/scripts/bootstrap_wsl.sh'
+wsl -d Ubuntu -- bash -lc 'bash /mnt/c/path/to/repo/scripts/bootstrap_wsl.sh'
 ```
 
 2) Create a `media/` folder and put a few `.mp4` files inside (optional):
@@ -60,8 +59,8 @@ Open Streamlit at `http://localhost:8501`.
 
 Optional AI:
 
-- `OPENAI_API_KEY` (optional)
-- `OPENAI_MODEL` (default: `gpt-4o-mini`)
+- `GEMINI_API_KEY` (optional)
+- `GEMINI_MODEL` (default: `gemini-2.0-flash`)
 
 ## Docker
 

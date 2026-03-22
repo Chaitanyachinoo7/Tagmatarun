@@ -9,24 +9,21 @@ if [ ! -f "$REPO_ROOT/requirements.txt" ]; then
   exit 1
 fi
 
-VENV_DIR="$HOME/.venvs/movie_faster"
-mkdir -p "$(dirname "$VENV_DIR")"
+if ! command -v pipenv >/dev/null 2>&1; then
+  echo "pipenv not found, installing ..."
+  pip install --user pipenv -q
+fi
 
-echo "Creating venv at $VENV_DIR ..."
-python3 -m venv "$VENV_DIR"
+cd "$REPO_ROOT"
 
-source "$VENV_DIR/bin/activate"
-
-echo "Installing dependencies ..."
-pip install -U pip -q
-pip install -r "$REPO_ROOT/requirements.txt" -q
+echo "Installing dependencies with pipenv ..."
+pipenv install -r requirements.txt -q
 
 python -c "import fastapi, pydantic; print('fastapi', fastapi.__version__, 'pydantic', pydantic.__version__)"
 
 echo "Running tests ..."
-cd "$REPO_ROOT"
-PYTHONPATH="$REPO_ROOT" python -m pytest -q tests/test_range.py
-PYTHONPATH="$REPO_ROOT" python -m pytest -q tests/test_auth.py
+PYTHONPATH="$REPO_ROOT" pipenv run python -m pytest -q tests/test_range.py
+PYTHONPATH="$REPO_ROOT" pipenv run python -m pytest -q tests/test_auth.py
 
 echo "Bootstrap complete. Activate with:"
-echo "  source $VENV_DIR/bin/activate"
+echo "  pipenv shell"

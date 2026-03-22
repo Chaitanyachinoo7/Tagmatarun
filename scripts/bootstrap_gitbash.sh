@@ -2,23 +2,13 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-if command -v py >/dev/null 2>&1; then
-  PYTHON_BIN="py"
-else
-  PYTHON_BIN="python"
+if ! command -v pipenv >/dev/null 2>&1; then
+  echo "pipenv not found, installing ..."
+  pip install --user pipenv -q
 fi
 
-"$PYTHON_BIN" -m venv .venv
+echo "Installing dependencies with pipenv ..."
+pipenv install -r requirements.txt -q
 
-if [ -f ".venv/Scripts/activate" ]; then
-  source ".venv/Scripts/activate"
-else
-  source ".venv/bin/activate"
-fi
-
-python -m pip install -U pip setuptools wheel
-python -m pip install -r requirements.txt
-
-python -c "import fastapi, pydantic; print('fastapi', fastapi.__version__, 'pydantic', pydantic.__version__)"
-python -m pytest -q
-
+pipenv run python -c "import fastapi, pydantic; print('fastapi', fastapi.__version__, 'pydantic', pydantic.__version__)"
+pipenv run python -m pytest -q
