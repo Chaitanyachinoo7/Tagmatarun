@@ -28,36 +28,44 @@ async def recommend(
     if isinstance(cached, list) and all(isinstance(x, str) for x in cached):
         return RecommendResponse(items=cached[:12])
 
-    if not settings.openai_api_key:
-        raise HTTPException(status_code=503, detail="OpenAI not configured")
+    if not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="Gemini not configured")
 
-    headers = {
-        "Authorization": f"Bearer {settings.openai_api_key}",
-        "Content-Type": "application/json",
-    }
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{settings.gemini_model}:generateContent?key={settings.gemini_api_key}"
+    )
     body = {
-        "model": settings.openai_model,
-        "messages": [
+        "contents": [
             {
-                "role": "system",
-                "content": "Return 8 movie recommendations as a JSON array of strings. No extra keys.",
-            },
-            {"role": "user", "content": payload.prompt},
+                "parts": [
+                    {
+                        "text": (
+                            "Return 8 movie recommendations as a JSON array of strings. "
+                            "No extra keys. No markdown. Just the raw JSON array.\n\n"
+                            + payload.prompt
+                        )
+                    }
+                ]
+            }
         ],
-        "temperature": 0.7,
+        "generationConfig": {"temperature": 0.7},
     }
 
     async with httpx.AsyncClient(timeout=30.0) as client:
-        r = await client.post("https://api.openai.com/v1/chat/completions", headers=headers, json=body)
+        r = await client.post(url, json=body)
     if r.status_code >= 400:
-        raise HTTPException(status_code=502, detail=f"OpenAI error: {r.status_code}")
+        raise HTTPException(status_code=502, detail=f"Gemini error: {r.status_code}")
     data = r.json()
-    content = data["choices"][0]["message"]["content"]
     try:
+        content = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        # strip markdown code fences if present
+        if content.startswith("```"):
+            content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
         items = json.loads(content)
     except Exception:
-        raise HTTPException(status_code=502, detail="OpenAI returned non-JSON content")
+        raise HTTPException(status_code=502, detail="Gemini returned non-JSON content")
     if not isinstance(items, list) or not all(isinstance(x, str) for x in items):
-        raise HTTPException(status_code=502, detail="OpenAI returned invalid schema")
+        raise HTTPException(status_code=502, detail="Gemini returned invalid schema")
     await cache.set_json(cache_key, items[:12], ttl_seconds=3600)
     return RecommendResponse(items=items[:12])

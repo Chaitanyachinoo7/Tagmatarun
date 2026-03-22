@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
@@ -7,13 +9,15 @@ from api.db import init_db
 from api.routes import auth, health, media, recommend, stream
 
 
-app = FastAPI(title="movie-faster")
-
-
-@app.on_event("startup")
-async def _startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     await init_db()
-    Instrumentator().instrument(app).expose(app, include_in_schema=False)
+    yield
+
+
+app = FastAPI(title="movie-faster", lifespan=lifespan)
+
+Instrumentator().instrument(app).expose(app, include_in_schema=False)
 
 
 app.include_router(health.router)
